@@ -1,0 +1,24 @@
+name: Build VST3 Windows
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cau hinh
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DJUCE_BUILD_EXTRAS=OFF
+      - name: Bien dich
+        run: cmake --build build --config Release --parallel
+      - name: Dong goi
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item -Recurse "build/VangVietReverb_artefacts/Release/VST3/Vang Viet Reverb.vst3" "out/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VangVietReverb-VST3
+          path: out
